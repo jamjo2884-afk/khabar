@@ -1,0 +1,69 @@
+// SQLite در Prisma از enum پشتیبانی نمی‌کند.
+// وضعیت مقاله با رشته و محدودیت در لایه برنامه اعمال می‌شود (src/lib/types.ts).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Feed {
+  id            String    @id @default(cuid())
+  title         String
+  url           String    @unique
+  isActive      Boolean   @default(true)
+  lastFetchedAt DateTime?
+  createdAt     DateTime  @default(now())
+  articles      Article[]
+}
+
+model Article {
+  id        String   @id @default(cuid())
+  feedId    String?
+  feed      Feed?    @relation(fields: [feedId], references: [id], onDelete: SetNull)
+  title     String
+  url       String   @unique
+  rawText   String
+  status    String   @default("NEW")
+  rewrite    String?
+  model      String?
+  provider   String?
+  gatePassed Boolean?
+  gateJson   String?
+  createdAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([feedId])
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model StyleGuide {
+  id        String   @id @default(cuid())
+  name      String
+  content   String
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Template {
+  id        String   @id @default(cuid())
+  name      String
+  content   String
+  createdAt DateTime @default(now())
+}
+
+model Log {
+  id        String   @id @default(cuid())
+  level     String   @default("INFO")
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
