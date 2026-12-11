@@ -22,6 +22,25 @@ export interface FeedDTO {
   articleCount: number;
 }
 
+export interface MergedSourceDTO {
+  id: string;
+  title: string;
+  url: string;
+  feedTitle: string | null;
+}
+
+export interface RewriteVersionDTO {
+  id: string;
+  text: string;
+  model: string | null;
+  provider: string | null;
+  gatePassed: boolean | null;
+  source: "rewrite" | "headlines" | "merge";
+  sourceLabel: string;
+  createdAtLabel: string;
+  isCurrent: boolean;
+}
+
 export interface ReviewItemDTO {
   id: string;
   title: string;
@@ -30,6 +49,9 @@ export interface ReviewItemDTO {
   rewrite: string | null;
   model: string | null;
   provider: string | null;
+  isMerged: boolean;
+  mergedSources: MergedSourceDTO[];
+  versions: RewriteVersionDTO[];
 }
 
 export interface HeadlineSuggestionDTO {
@@ -50,6 +72,10 @@ export interface ArticleRowDTO {
   typeLabel: string;
   duplicateOf: string | null;
   duplicateMethod: "exact" | "title" | null;
+  isMerged: boolean;
+  mergedSourceCount: number;
+  mergedSourceTitles: string[];
+  alreadyMergedIntoId: string | null;
 }
 
 export interface GateResultDTO {

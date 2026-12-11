@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { aiErrorMessage, runRewrite } from "@/lib/ai-providers";
 import { checkRewrite } from "@/lib/verify";
 import { getRewriteBudget } from "@/lib/settings";
+import { archiveCurrentRewrite } from "@/lib/version-store";
 import { writeLog } from "@/lib/logs";
 import { jsonError } from "@/lib/api";
 
@@ -38,6 +39,8 @@ export async function POST(_request: Request, context: RouteContext) {
   }
 
   const gate = checkRewrite(result.text, article.rawText);
+
+  await archiveCurrentRewrite(id, "rewrite");
 
   const updated = await prisma.article.update({
     where: { id },

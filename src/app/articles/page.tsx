@@ -31,7 +31,17 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
       where,
       orderBy: { updatedAt: "desc" },
       take: 100,
-      include: { feed: { select: { title: true } } },
+            include: {
+        feed: { select: { title: true } },
+        mergedFrom: {
+          include: {
+            sourceArticle: {
+              select: { id: true, title: true, url: true, feed: { select: { title: true } } },
+            },
+          },
+        },
+        mergedInto: { select: { mergedArticleId: true } },
+      },
     }),
     prisma.article.groupBy({
       by: ["topic"],

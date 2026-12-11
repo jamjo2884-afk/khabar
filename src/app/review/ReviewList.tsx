@@ -7,6 +7,7 @@ import { gateSummary } from "@/lib/verify";
 import Icon from "@/components/Icon";
 import type { GateResultDTO, ReviewItemDTO } from "@/lib/types";
 import SuggestionsPanel from "./SuggestionsPanel";
+import VersionsPanel from "./VersionsPanel";
 
 interface ReviewItem extends ReviewItemDTO {
   gate: GateResultDTO;
@@ -77,6 +78,29 @@ function ReviewCard({ item }: { item: ReviewItem }) {
         </span>
       </div>
 
+      {item.isMerged ? (
+        <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-xs text-blue-900">
+          <p className="mb-2 font-semibold">خبر ترکیبی از {item.mergedSources.length} منبع</p>
+          <ul className="space-y-1 leading-6">
+            {item.mergedSources.map((source) => (
+              <li key={source.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="font-medium">{source.title}</span>
+                <span className="text-blue-500">{source.feedTitle ?? "بدون خوراک"}</span>
+                <a
+                  href={source.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-blue-700 hover:underline"
+                >
+                  متن منبع
+                  <Icon name="external" className="h-3 w-3" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
       {gateFailed ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-900">
           <p className="flex items-center gap-1.5 font-semibold">
@@ -113,6 +137,17 @@ function ReviewCard({ item }: { item: ReviewItem }) {
           setLiveGate(gate);
           setLiveRewrite(rewrite);
           setNotice("پیشنهاد تیتر و لید اعمال شد.");
+          router.refresh();
+        }}
+      />
+
+      <VersionsPanel
+        articleId={item.id}
+        versions={item.versions}
+        onRestored={(gate, rewrite) => {
+          setLiveGate(gate);
+          setLiveRewrite(rewrite);
+          setNotice("نسخه قبلی برگردانده شد.");
           router.refresh();
         }}
       />

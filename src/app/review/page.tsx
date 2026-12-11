@@ -23,6 +23,17 @@ export default async function ReviewPage({ searchParams }: ReviewPageProps) {
       : { status: "REWRITTEN" },
     orderBy: { updatedAt: "desc" },
     take: 50,
+    include: {
+      mergedFrom: {
+        include: {
+          sourceArticle: {
+            select: { id: true, title: true, url: true, feed: { select: { title: true } } },
+          },
+        },
+      },
+      mergedInto: { select: { mergedArticleId: true } },
+      rewriteVersions: { orderBy: { createdAt: "desc" } },
+    },
   });
 
   const items = articles.map((article) => ({

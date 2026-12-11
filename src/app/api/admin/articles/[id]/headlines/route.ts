@@ -8,6 +8,7 @@ import {
   type HeadlineSuggestion,
 } from "@/lib/headlines";
 import { checkRewrite } from "@/lib/verify";
+import { archiveCurrentRewrite } from "@/lib/version-store";
 import { readJsonObject, textField, jsonError } from "@/lib/api";
 import { writeLog } from "@/lib/logs";
 
@@ -45,6 +46,7 @@ export async function POST(request: Request, context: RouteContext) {
     if (nextRewrite === rewrite) return jsonError("پیشنهاد معتبر نیست یا تغییری ایجاد نکرد.", 400);
 
     const gate = checkRewrite(nextRewrite, article.rawText);
+    await archiveCurrentRewrite(id, "headlines");
     await prisma.article.update({
       where: { id },
       data: {

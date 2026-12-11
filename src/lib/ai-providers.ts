@@ -243,18 +243,21 @@ export async function loadAIConfig(): Promise<AIConfig> {
   };
 }
 
-export async function buildPrompt(input: PromptInput): Promise<string> {
+export async function promptParts() {
   const [guide, template, instructionsRow] = await Promise.all([
     prisma.styleGuide.findFirst({ where: { isActive: true }, orderBy: { createdAt: "asc" } }),
     prisma.template.findFirst({ orderBy: { createdAt: "asc" } }),
     prisma.setting.findUnique({ where: { key: SETTING_KEYS.instructions } }),
   ]);
-
-  return composePrompt(input, {
+  return {
     styleGuide: guide?.content.trim() || "راهنمای سبک فعالی ثبت نشده است.",
     template: template?.content.trim() || "ساختار آزاد خبری.",
     instructions: instructionsRow?.value.trim() || DEFAULT_INSTRUCTIONS,
-  });
+  };
+}
+
+export async function buildPrompt(input: PromptInput): Promise<string> {
+  return composePrompt(input, await promptParts());
 }
 
 export interface RewriteResult {
