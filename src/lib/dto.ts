@@ -32,6 +32,7 @@ export function toArticleRow(
     gatePassed: article.gatePassed,
     updatedAtLabel: formatJalaliDateTime(article.updatedAt),
     topic: article.topic,
+    topicManual: article.topicManual,
     typeLabel: article.type ?? "نامشخص",
     duplicateOf: null,
     duplicateMethod: null,

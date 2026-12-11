@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-        "test": "node --test tests/verify.test.ts tests/prompt.test.ts tests/classify.test.ts tests/headlines.test.ts tests/merge.test.ts tests/versions.test.ts",
+        "test": "node --test tests/verify.test.ts tests/prompt.test.ts tests/classify.test.ts tests/headlines.test.ts tests/merge.test.ts tests/versions.test.ts tests/topics.test.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev"
   },

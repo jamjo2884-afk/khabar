@@ -7,7 +7,7 @@ import Icon from "./Icon";
 
 const MAIN_LINKS: Array<{ href: string; label: string }> = [
   { href: "/", label: "پیشخوان" },
-  { href: "/articles", label: "مقاله‌ها" },
+  { href: "/articles", label: "خبرها" },
   { href: "/feeds", label: "خوراک‌ها" },
   { href: "/review", label: "صف بررسی" },
 ];

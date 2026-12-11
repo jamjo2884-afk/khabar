@@ -7,6 +7,7 @@ import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import TabLink from "@/components/TabLink";
 import Icon from "@/components/Icon";
+import { NO_TOPIC, topicColor, topicFilterValue } from "@/lib/topics";
 import ArticlesList from "./ArticlesList";
 
 export const dynamic = "force-dynamic";
@@ -18,15 +19,15 @@ interface ArticlesPageProps {
 export default async function ArticlesPage({ searchParams }: ArticlesPageProps) {
   const { status, topic, type } = await searchParams;
   const filter = status && isArticleStatus(status) ? status : null;
-  const topicFilter = topic?.trim() ? topic.trim() : null;
+  const topicFilter = topicFilterValue(topic?.trim() ? topic.trim() : null);
   const typeFilter = type && (ARTICLE_TYPES as readonly string[]).includes(type) ? type : null;
 
-  const where: { status?: string; topic?: string; type?: string | null } = {};
+  const where: { status?: string; topic?: string | null; type?: string | null } = {};
   if (filter) where.status = filter;
-  if (topicFilter) where.topic = topicFilter;
+  if (topicFilter) where.topic = topicFilter === NO_TOPIC ? null : topicFilter;
   if (typeFilter) where.type = typeFilter === "نامشخص" ? null : typeFilter;
 
-  const [articles, topicRows] = await Promise.all([
+  const [articles, topicRows, noTopicCount] = await Promise.all([
     prisma.article.findMany({
       where,
       orderBy: { updatedAt: "desc" },
@@ -50,12 +51,13 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
       orderBy: { _count: { topic: "desc" } },
       take: 12,
     }),
+    prisma.article.count({ where: { topic: null } }),
   ]);
 
   const rows = articles.map(toArticleRow);
   const topics = topicRows
-    .map((row) => row.topic)
-    .filter((value): value is string => Boolean(value));
+    .filter((row) => row.topic)
+    .map((row) => ({ name: row.topic as string, count: row._count._all }));
 
   function hrefFor(next: { status?: string | null; topic?: string | null; type?: string | null }): string {
     const params = new URLSearchParams();
@@ -72,8 +74,8 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
   return (
     <div className="space-y-5">
       <PageHeader
-        title="مقاله‌ها"
-        description="مقاله‌های جدید را بازنویسی کنید و خروجی را ببینید. ۱۰۰ مقاله آخر نمایش داده می‌شود."
+        title="خبرها"
+        description="خبرهای جدید را بازنویسی کنید و خروجی را ببینید. ۱۰۰ خبر آخر نمایش داده می‌شود."
         actions={
           <a href="/api/admin/export" className="btn btn-secondary">
             <Icon name="download" />
@@ -93,17 +95,31 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
         ))}
       </div>
 
-      {topics.length > 0 ? (
+      {topics.length > 0 || noTopicCount > 0 ? (
         <div className="flex flex-wrap items-center gap-1">
-          <span className="text-xs font-medium text-slate-500">موضوع:</span>
+          <span className="text-xs font-medium text-slate-500">دسته‌بندی:</span>
           <TabLink href={hrefFor({ topic: null })} active={topicFilter === null}>
-            همه موضوع‌ها
+            همه دسته‌ها
           </TabLink>
           {topics.map((item) => (
-            <TabLink key={item} href={hrefFor({ topic: item })} active={topicFilter === item}>
-              {item}
+            <TabLink
+              key={item.name}
+              href={hrefFor({ topic: item.name })}
+              active={topicFilter === item.name}
+              className={topicColor(item.name)}
+            >
+              {item.name} ({item.count})
             </TabLink>
           ))}
+          {noTopicCount > 0 ? (
+            <TabLink
+              href={hrefFor({ topic: NO_TOPIC })}
+              active={topicFilter === NO_TOPIC}
+              className={topicColor(NO_TOPIC)}
+            >
+              {NO_TOPIC} ({noTopicCount})
+            </TabLink>
+          ) : null}
         </div>
       ) : null}
 
@@ -122,8 +138,8 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
       {rows.length === 0 ? (
         <EmptyState
           icon="info"
-          title="مقاله‌ای با این فیلتر نیست"
-          description="از صفحه خوراک‌ها همگام‌سازی را بزنید تا مقاله‌های تازه ثبت شوند."
+          title="خبری با این فیلتر نیست"
+          description="از صفحه خوراک‌ها همگام‌سازی را بزنید تا خبرهای تازه ثبت شوند."
           action={
             <Link href="/feeds" className="btn btn-primary">
               رفتن به خوراک‌ها

@@ -24,7 +24,7 @@ export default async function FeedsPage() {
     <div className="space-y-5">
       <PageHeader
         title="خوراک‌های خبری"
-        description="نشانی RSS را اضافه کنید. همگام‌سازی، مقاله‌های جدید را می‌خواند و متن کامل آن‌ها را ذخیره می‌کند."
+        description="نشانی RSS را اضافه کنید. همگام‌سازی، خبرهای جدید را می‌خواند و متن کامل آن‌ها را ذخیره می‌کند."
       />
       <FeedsClient initialFeeds={data} />
     </div>

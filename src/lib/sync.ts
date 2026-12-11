@@ -3,7 +3,7 @@ import { prisma } from "./prisma";
 import { assertHttpUrl, extractFromUrl, stripHtml } from "./extract";
 import { writeLog } from "./logs";
 import { mapWithConcurrency } from "./concurrency";
-import { detectArticleType } from "./classify";
+import { detectArticleType, detectTopic } from "./classify";
 
 const MAX_ITEMS_PER_FEED = 10;
 const FETCH_TIMEOUT_MS = 20_000;
@@ -143,7 +143,9 @@ async function collectFeed(feed: { id: string; title: string; url: string }, tit
         title,
         url: articleUrl,
         text,
-        topic: (item.categories?.[0] ?? "").trim() || null,
+        // هرگز دسته‌ای دستی ذخیره نمی‌شود؛ تازه‌ها topicManual=false دارند.
+        // مسیر تغییر دستی (route topic) و بک‌فیل فقط topicManual=false را عوض می‌کنند.
+        topic: (item.categories?.[0] ?? "").trim() || detectTopic(articleUrl, title, text),
         type: detectArticleType(articleUrl, title, text),
       });
     }

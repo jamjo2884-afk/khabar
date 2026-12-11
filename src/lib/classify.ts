@@ -49,6 +49,83 @@ export function detectArticleType(url: string, title: string, text: string): Art
   return null;
 }
 
+export const TOPICS = [
+  "ایران",
+  "جهان",
+  "سیاست",
+  "اقتصاد",
+  "فناوری",
+  "ورزش",
+  "سلامت",
+  "فرهنگ و هنر",
+  "جامعه",
+  "محیط زیست",
+] as const;
+
+export type TopicLabel = (typeof TOPICS)[number];
+
+// ترتیب مهم است: موضوع خاص جلوتر از موضوع کلی می‌آید.
+// اگر امتیاز دو موضوع برابر شود، موضوع جلوتر برنده است.
+const TOPIC_RULES: Array<{ topic: TopicLabel; keywords: string[] }> = [
+    { topic: "ورزش", keywords: ["فوتبال", "والیبال", "بسکتبال", "کشتی", "المپیک", "لیگ برتر", "قهرمانی جهان", "بازیکن", "مربی تیم", "تیم ملی", "کاراته", "مسابقات", "مدال"] },
+  { topic: "اقتصاد", keywords: ["اقتصاد", "بازار", "بورس", "دلار", "تورم", "بانک مرکزی", "نفت و گاز", "قیمت طلا", "صادرات", "واردات", "قاچاق", "معدن"] },
+  { topic: "فناوری", keywords: ["هوش مصنوعی", "فناوری", "اینترنت", "رمزنگاری", "دیجیتال", "مایکروسافت", "گوگل", "اپل", "آنتروپیک"] },
+  { topic: "سلامت", keywords: ["سلامت", "بیماری", "ویروس", "واکسن", "درمان", "بیمارستان", "سرطان"] },
+  { topic: "فرهنگ و هنر", keywords: ["فرهنگ و هنر", "سینما", "فیلم سینمایی", "موسیقی", "تئاتر", "جشنواره فیلم"] },
+  { topic: "محیط زیست", keywords: ["محیط زیست", "تغییر اقلیم", "آلودگی هوا", "زلزله", "سیل", "کم آبی", "خشکسالی", "بارش برف", "برف روبی", "برفروبی", "هشدار هواشناسی", "وضعیت جاده"] },
+  { topic: "جامعه", keywords: ["آموزش و پرورش", "دانش آموز", "دانشگاه", "جمعیت", "ازدواج", "طلاق", "مهاجرت", "خوابگاه", "مدارس", "مواد مخدر"] },
+  { topic: "سیاست", keywords: ["انتخابات", "مجلس", "پارلمان", "رئیس جمهور", "تحریم", "مذاکره", "دیپلماسی", "جنگ", "وزیر خارجه", "سیاست"] },
+  { topic: "ایران", keywords: ["ایران", "تهران", "جمهوری اسلامی", "وزارت خارجه ایران", "سفیر تهران"] },
+  { topic: "جهان", keywords: ["آمریکا", "روسیه", "اوکراین", "اسرائیل", "غزه", "چین", "اروپا", "بریتانیا", "فرانسه", "آلمان", "سازمان ملل", "لبنان"] },
+];
+
+/** موضوع را بدون هوش مصنوعی پیدا می‌کند. اول عنوان و نشانی بررسی می‌شود. فقط اگر آنجا چیزی نبود، ابتدای متن هم بررسی می‌شود. */
+export function detectTopic(url: string, title: string, text: string): TopicLabel | null {
+  let path = url;
+  try {
+    path = decodeURIComponent(new URL(url).pathname);
+  } catch {
+    path = url;
+  }
+  const titleText = normalizeForCompare(title);
+  const urlText = normalizeForCompare(path);
+  const bodyText = normalizeForCompare(text.slice(0, 1500));
+
+  function scoreFor(keywords: string[], useBody: boolean): number {
+    let score = 0;
+    for (const keyword of keywords) {
+      const key = normalizeForCompare(keyword);
+      if (!key) continue;
+      const paddedKey = ` ${key} `;
+      // جست‌وجوی تمام‌کلمه‌ای؛ «ورزش» داخل واژه‌های دیگر یا عبارت‌های نامربوط حساب نمی‌شود.
+      if (` ${titleText} `.includes(paddedKey)) score += 3;
+      if (` ${urlText} `.includes(paddedKey)) score += 2;
+      if (useBody && ` ${bodyText} `.includes(paddedKey)) score += 1;
+    }
+    return score;
+  }
+
+  let best: TopicLabel | null = null;
+  let bestScore = 0;
+  for (const rule of TOPIC_RULES) {
+    const score = scoreFor(rule.keywords, false);
+    if (score > bestScore) {
+      bestScore = score;
+      best = rule.topic;
+    }
+  }
+  if (best) return best;
+
+  for (const rule of TOPIC_RULES) {
+    const score = scoreFor(rule.keywords, true);
+    if (score > bestScore) {
+      bestScore = score;
+      best = rule.topic;
+    }
+  }
+  return best;
+}
+
 export function typeLabel(type: ArticleType): ArticleTypeLabel {
   return type ?? "نامشخص";
 }

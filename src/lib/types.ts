@@ -69,6 +69,7 @@ export interface ArticleRowDTO {
   gatePassed: boolean | null;
   updatedAtLabel: string;
   topic: string | null;
+  topicManual: boolean;
   typeLabel: string;
   duplicateOf: string | null;
   duplicateMethod: "exact" | "title" | null;

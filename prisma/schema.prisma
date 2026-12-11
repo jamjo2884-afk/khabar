@@ -28,6 +28,7 @@ model Article {
   rawText   String
   status    String   @default("NEW")
   topic     String?
+  topicManual Boolean @default(false)
   type      String?
   rewrite    String?
   model      String?

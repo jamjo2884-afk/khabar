@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiPost } from "@/lib/client";
 import StatusBadge from "@/components/StatusBadge";
+import TopicBadge from "@/components/TopicBadge";
 import Icon from "@/components/Icon";
 import type { ArticleRowDTO } from "@/lib/types";
-import { clusterArticles, type ArticleType } from "@/lib/classify";
+import { clusterArticles, TOPICS, type ArticleType } from "@/lib/classify";
+import { NO_TOPIC, topicColor } from "@/lib/topics";
 
 interface RenderItem extends ArticleRowDTO {
   isPrimary: boolean;
@@ -66,6 +68,16 @@ export default function ArticlesList({ articles }: { articles: ArticleRowDTO[] }
     }
     return items;
   }, [articles, clusterById, expandedClips, ungrouped]);
+
+  async function changeTopic(id: string, value: string) {
+    setError("");
+    const result = await apiPost<{ error?: string }>(`/api/admin/articles/${id}/topic`, { topic: value });
+    if (!result.ok) {
+      setError(result.data?.error ?? "تغییر دسته ناموفق بود.");
+      return;
+    }
+    router.refresh();
+  }
 
   async function rewrite(id: string) {
     setBusyId(id);
@@ -227,7 +239,27 @@ export default function ArticlesList({ articles }: { articles: ArticleRowDTO[] }
               {article.isMerged ? (
                 <span className="badge bg-blue-50 text-blue-700">ترکیبی از {article.mergedSourceCount} خبر</span>
               ) : null}
-              {article.topic ? <span className="badge bg-violet-50 text-violet-700">{article.topic}</span> : null}
+              {article.topic ? (
+                <TopicBadge topic={article.topic} />
+              ) : (
+                <span className={`badge ${topicColor(NO_TOPIC)}`}>{NO_TOPIC}</span>
+              )}
+              <label className="inline-flex items-center gap-1 text-xs text-slate-500">
+                {article.topicManual ? "دستهٔ دستی:" : "دسته:"}
+                <select
+                  value={article.topic ?? NO_TOPIC}
+                  onChange={(event) => void changeTopic(article.id, event.target.value)}
+                  aria-label="تغییر دستهٔ موضوعی"
+                  className={`h-7 rounded-md border border-slate-200 px-1 text-xs font-medium ${topicColor(article.topic ?? NO_TOPIC)}`}
+                >
+                  <option value={NO_TOPIC}>{NO_TOPIC}</option>
+                  {TOPICS.map((topic) => (
+                    <option key={topic} value={topic}>
+                      {topic}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <span className="badge bg-slate-100 text-slate-600">{article.typeLabel}</span>
               {article.gatePassed === false ? (
                 <span className="badge bg-amber-50 text-amber-700">هشدار منبع</span>

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildTopicFilter, clusterArticles, detectArticleType, titleSimilarity } from "../src/lib/classify.ts";
+import { buildTopicFilter, clusterArticles, detectArticleType, detectTopic, titleSimilarity } from "../src/lib/classify.ts";
 
 test("detects BBC-style article URLs as news", () => {
   assert.equal(
@@ -57,4 +57,21 @@ test("topic filter sorts by frequency and name", () => {
   ]);
 
   assert.deepEqual(topics, ["اقتصاد", "ورزش"]);
+});
+
+test("detects topic from Persian title keywords without AI", () => {
+  assert.equal(detectTopic("https://example.com/a/1", "تیم ملی فوتبال در لیگ برتر قهرمان شد", "متن"), "ورزش");
+  assert.equal(detectTopic("https://example.com/a/1", "تورم و قیمت دلار در بازار آزاد امروز", "متن"), "اقتصاد");
+  assert.equal(detectTopic("https://example.com/a/1", "هوش مصنوعی اینترنت را سریع‌تر می‌کند", "متن"), "فناوری");
+  assert.equal(detectTopic("https://example.com/a/1", "آب و هوا امروز صاف است", "متن"), null);
+});
+
+test("برف و باد ورزش نیست؛ موضوع عنوان بر متن غلبه دارد", () => {
+  assert.equal(detectTopic("https://example.com/a/1", "بارش برف در محور قوچان درگز", "فوتبال و ورزش امروز"), "محیط زیست");
+  assert.equal(detectTopic("https://example.com/a/1", "برف‌روبی جاده‌های کشور", "متن"), "محیط زیست");
+});
+
+test("متن فقط وقتی استفاده می‌شود که عنوان بی‌نتیجه باشد", () => {
+  assert.equal(detectTopic("https://example.com/a/1", "خبر تازه منتشر شد", "تیم ملی فوتبال قهرمان شد"), "ورزش");
+  assert.equal(detectTopic("https://example.com/a/1", "تورم و دلار امروز", "فوتبال و ورزش"), "اقتصاد");
 });

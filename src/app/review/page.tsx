@@ -65,7 +65,7 @@ export default async function ReviewPage({ searchParams }: ReviewPageProps) {
         <EmptyState
           icon="check"
           title={warningsOnly ? "مقاله‌ای با هشدار دروازه نیست" : "صف بررسی خالی است"}
-          description="مقاله‌های بازنویسی‌شده اینجا برای تأیید یا رد نشان داده می‌شوند."
+          description="خبرهای بازنویسی‌شده اینجا برای تأیید یا رد نشان داده می‌شوند."
         />
       ) : (
         <ReviewList items={items} />

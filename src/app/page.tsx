@@ -42,7 +42,7 @@ export default async function DashboardPage() {
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           <Link href="/articles" className="btn btn-hero">
-            مقاله‌ها و بازنویسی
+            خبرها و بازنویسی
           </Link>
           <Link href="/feeds" className="btn btn-hero">
             مدیریت خوراک‌ها
@@ -61,7 +61,7 @@ export default async function DashboardPage() {
               <span className={`h-2 w-2 rounded-full ${DOT[status]}`} />
             </div>
             <div className="mt-3 text-2xl font-bold tabular-nums text-slate-900">{counts[status]}</div>
-            <div className="mt-0.5 text-[11px] text-slate-400">مقاله</div>
+            <div className="mt-0.5 text-[11px] text-slate-400">خبر</div>
           </Link>
         ))}
       </section>
@@ -69,7 +69,7 @@ export default async function DashboardPage() {
       <div className="grid gap-4 lg:grid-cols-3">
         <section className="card card-pad lg:col-span-2">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-bold text-slate-900">آخرین مقاله‌ها</h2>
+            <h2 className="text-sm font-bold text-slate-900">آخرین خبرها</h2>
             <Link href="/articles" className="text-xs font-medium text-blue-700 hover:underline">
               دیدن همه
             </Link>
@@ -77,7 +77,7 @@ export default async function DashboardPage() {
 
           {latest.length === 0 ? (
             <p className="py-6 text-center text-sm text-slate-500">
-              هنوز مقاله‌ای ثبت نشده است. ابتدا یک خوراک اضافه کنید و همگام‌سازی را بزنید.
+              هنوز خبری ثبت نشده است. ابتدا یک خوراک اضافه کنید و همگام‌سازی را بزنید.
             </p>
           ) : (
             <ul className="divide-y divide-slate-100">
@@ -103,7 +103,7 @@ export default async function DashboardPage() {
           <h2 className="text-sm font-bold text-slate-900">خلاصه</h2>
 
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <span className="text-xs text-slate-500">همه مقاله‌ها</span>
+            <span className="text-xs text-slate-500">همه خبرها</span>
             <span className="text-lg font-bold tabular-nums">{articleCount}</span>
           </div>
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
