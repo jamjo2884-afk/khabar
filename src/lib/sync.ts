@@ -3,6 +3,7 @@ import { prisma } from "./prisma";
 import { assertHttpUrl, extractFromUrl, stripHtml } from "./extract";
 import { writeLog } from "./logs";
 import { mapWithConcurrency } from "./concurrency";
+import { detectArticleType } from "./classify";
 
 const MAX_ITEMS_PER_FEED = 10;
 const FETCH_TIMEOUT_MS = 20_000;
@@ -31,6 +32,8 @@ interface Candidate {
   title: string;
   url: string;
   text: string;
+  topic: string | null;
+  type: ReturnType<typeof detectArticleType>;
 }
 
 interface Collected {
@@ -136,7 +139,13 @@ async function collectFeed(feed: { id: string; title: string; url: string }, tit
         continue;
       }
 
-      candidates.push({ title, url: articleUrl, text });
+      candidates.push({
+        title,
+        url: articleUrl,
+        text,
+        topic: (item.categories?.[0] ?? "").trim() || null,
+        type: detectArticleType(articleUrl, title, text),
+      });
     }
   } catch (error) {
     result.error = error instanceof Error ? error.message : "همگام‌سازی این خوراک ناموفق بود.";
@@ -166,7 +175,15 @@ export async function syncAllFeeds(): Promise<SyncSummary> {
 
       try {
         await prisma.article.create({
-          data: { feedId: result.feedId, title: candidate.title, url: candidate.url, rawText: candidate.text, status: "NEW" },
+          data: {
+            feedId: result.feedId,
+            title: candidate.title,
+            url: candidate.url,
+            rawText: candidate.text,
+            status: "NEW",
+            topic: candidate.topic,
+            type: candidate.type,
+          },
         });
         titles.add(key);
         result.created += 1;

@@ -32,6 +32,11 @@ export interface ReviewItemDTO {
   provider: string | null;
 }
 
+export interface HeadlineSuggestionDTO {
+  title: string;
+  lead: string;
+}
+
 export interface ArticleRowDTO {
   id: string;
   title: string;
@@ -41,6 +46,10 @@ export interface ArticleRowDTO {
   rewrite: string | null;
   gatePassed: boolean | null;
   updatedAtLabel: string;
+  topic: string | null;
+  typeLabel: string;
+  duplicateOf: string | null;
+  duplicateMethod: "exact" | "title" | null;
 }
 
 export interface GateResultDTO {

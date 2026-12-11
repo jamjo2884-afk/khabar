@@ -23,6 +23,10 @@ export function toArticleRow(article: Article & { feed: { title: string } | null
     rewrite: article.rewrite,
     gatePassed: article.gatePassed,
     updatedAtLabel: formatJalaliDateTime(article.updatedAt),
+    topic: article.topic,
+    typeLabel: article.type ?? "نامشخص",
+    duplicateOf: null,
+    duplicateMethod: null,
   };
 }
 

@@ -27,6 +27,8 @@ model Article {
   url       String   @unique
   rawText   String
   status    String   @default("NEW")
+  topic     String?
+  type      String?
   rewrite    String?
   model      String?
   provider   String?
@@ -37,6 +39,8 @@ model Article {
 
   @@index([status])
   @@index([feedId])
+  @@index([topic])
+  @@index([type])
 }
 
 model Setting {

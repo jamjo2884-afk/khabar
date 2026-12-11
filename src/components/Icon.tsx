@@ -15,6 +15,11 @@ const ICONS = {
   warning: ["M12 4l9 16H3z", "M12 9v5", "M12 17h.01"],
   info: ["M12 3a9 9 0 100 18 9 9 0 000-18z", "M12 11v6", "M12 8h.01"],
   logout: ["M15 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4", "M10 8l-4 4 4 4", "M6 12h9"],
+  sparkle: [
+    "M12 3l1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4L12 3z",
+    "M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z",
+    "M5 15l.7 1.8L7.5 17.5l-1.8.7L5 20l-.7-1.8L2.5 17.5l1.8-.7L5 15z",
+  ],
 } as const;
 
 export type IconName = keyof typeof ICONS;

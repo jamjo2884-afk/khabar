@@ -6,6 +6,7 @@ import { apiPost } from "@/lib/client";
 import { gateSummary } from "@/lib/verify";
 import Icon from "@/components/Icon";
 import type { GateResultDTO, ReviewItemDTO } from "@/lib/types";
+import SuggestionsPanel from "./SuggestionsPanel";
 
 interface ReviewItem extends ReviewItemDTO {
   gate: GateResultDTO;
@@ -22,6 +23,8 @@ function ReviewCard({ item }: { item: ReviewItem }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [liveRewrite, setLiveRewrite] = useState(item.rewrite);
+  const [liveGate, setLiveGate] = useState(item.gate);
 
   async function send(status: "APPROVED" | "REJECTED", force = false) {
     setBusy(true);
@@ -44,7 +47,7 @@ function ReviewCard({ item }: { item: ReviewItem }) {
     setError(result.data?.error ?? "تغییر وضعیت ناموفق بود.");
   }
 
-  const gateFailed = !item.gate.passed;
+  const gateFailed = !liveGate.passed;
 
   return (
     <article className="card card-pad space-y-4">
@@ -80,10 +83,10 @@ function ReviewCard({ item }: { item: ReviewItem }) {
             <Icon name="warning" className="h-4 w-4" />
             دروازه تأیید این موارد را علامت زد
           </p>
-          <p className="mt-1 leading-6">{gateSummary(item.gate)}</p>
-          {item.gate.unsupportedSentences.length > 0 ? (
+          <p className="mt-1 leading-6">{gateSummary(liveGate)}</p>
+          {liveGate.unsupportedSentences.length > 0 ? (
             <ul className="mt-2 list-disc space-y-1 pr-5 leading-6">
-              {item.gate.unsupportedSentences.map((sentence) => (
+              {liveGate.unsupportedSentences.map((sentence) => (
                 <li key={sentence}>{sentence}</li>
               ))}
             </ul>
@@ -99,10 +102,20 @@ function ReviewCard({ item }: { item: ReviewItem }) {
         <div>
           <div className="mb-1.5 text-[11px] font-semibold text-blue-700">خروجی بازنویسی</div>
           <div className="article-text max-h-72 overflow-y-auto rounded-xl border border-blue-100 bg-blue-50/40 p-3 text-slate-800">
-            {item.rewrite ?? "خروجی ندارد."}
+            {liveRewrite ?? "خروجی ندارد."}
           </div>
         </div>
       </div>
+
+      <SuggestionsPanel
+        articleId={item.id}
+        onApplied={(gate, rewrite) => {
+          setLiveGate(gate);
+          setLiveRewrite(rewrite);
+          setNotice("پیشنهاد تیتر و لید اعمال شد.");
+          router.refresh();
+        }}
+      />
 
       <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
         <button type="button" className="btn btn-success" disabled={busy} onClick={() => send("APPROVED")}>
