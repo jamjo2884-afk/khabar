@@ -92,6 +92,36 @@ function isPlainHeadlineLine(line: string, nextLine: string | undefined): boolea
 }
 
 /**
+ * تیتر و لید انتخاب‌شده را از ابتدای متن بازنویسی برمی‌گرداند.
+ * فقط وقتی تیتر مارک‌داون (#) در ابتدای متن باشد نتیجه می‌دهد؛ وگرنه null.
+ */
+export function parseChosenHeadline(rewrite: string | null | undefined): HeadlineSuggestion | null {
+  if (!rewrite) return null;
+  const lines = rewrite.replace(/\r\n/g, "\n").split("\n");
+  let index = 0;
+  const lineAt = (i: number): string => lines[i] ?? "";
+  while (index < lines.length && lineAt(index).trim() === "") index += 1;
+  if (index >= lines.length) return null;
+
+  const first = lineAt(index).trim();
+  if (!first.startsWith("#")) return null;
+  const title = first.replace(/^#+\s*/, "").trim().slice(0, MAX_TITLE_LENGTH);
+  if (!title) return null;
+  index += 1;
+  while (index < lines.length && lineAt(index).trim() === "") index += 1;
+
+  const leadLines: string[] = [];
+  while (index < lines.length && lineAt(index).trim() !== "") {
+    leadLines.push(lineAt(index).trim());
+    index += 1;
+  }
+  const lead = leadLines.join(" ").replace(/\s+/g, " ").trim().slice(0, MAX_LEAD_LENGTH);
+  if (!lead) return null;
+
+  return { title, lead };
+}
+
+/**
  * تیتر و لید انتخاب‌شده را جای تیتر و بند اول متن بازنویسی می‌گذارد.
  * بقیه متن دست نخورده می‌ماند.
  */

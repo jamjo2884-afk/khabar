@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   applyHeadlineSuggestion,
   composeHeadlinePrompt,
+  parseChosenHeadline,
   parseHeadlineSuggestions,
 } from "../src/lib/headlines.ts";
 
@@ -50,6 +51,18 @@ test("تیتر و لید انتخاب‌شده جای بند اول بازنوی
     applyHeadlineSuggestion(rewrite, suggestion),
     "# تیتر تازه\nلید تازه.\n\nبند دوم متن.\n\nبند پایانی.",
   );
+});
+
+test("تیتر و لید انتخاب‌شده از ابتدای بازنویسی خوانده می‌شود", () => {
+  const rewrite = "# تیتر تازه\nلید تازه.\n\nبند دوم متن.";
+  assert.deepEqual(parseChosenHeadline(rewrite), { title: "تیتر تازه", lead: "لید تازه." });
+  assert.deepEqual(parseChosenHeadline("# تیتر تازه\n\nلید تازه.\n\nبند دوم."), { title: "تیتر تازه", lead: "لید تازه." });
+});
+
+test("بدون تیتر مارک‌داون، تیتر انتخاب‌شده خوانده نمی‌شود", () => {
+  assert.equal(parseChosenHeadline("تیتر ساده\n\nمتن."), null);
+  assert.equal(parseChosenHeadline(null), null);
+  assert.equal(parseChosenHeadline(""), null);
 });
 
 test("بدون تیتر مارک‌داون، بند اول ساده جایگزین می‌شود", () => {
