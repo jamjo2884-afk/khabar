@@ -130,6 +130,11 @@ export function typeLabel(type: ArticleType): ArticleTypeLabel {
   return type ?? "نامشخص";
 }
 
+/** نوع ذخیره‌شده در دیتابیس (رشته) را به برچسب نمایشی تبدیل می‌کند. مقدار نامعتبر «نامشخص» می‌شود. */
+export function typeLabelFromString(value: string | null | undefined): ArticleTypeLabel {
+  return (ARTICLE_TYPES as readonly string[]).includes(value ?? "") ? (value as ArticleTypeLabel) : "نامشخص";
+}
+
 function normalizeForCompare(value: string): string {
   return value
     .replace(/[يإأآ]/g, "ی")

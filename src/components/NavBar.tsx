@@ -10,6 +10,7 @@ const MAIN_LINKS: Array<{ href: string; label: string }> = [
   { href: "/articles", label: "خبرها" },
   { href: "/feeds", label: "خوراک‌ها" },
   { href: "/review", label: "صف بررسی" },
+  { href: "/telegram", label: "خروجی تلگرام" },
 ];
 
 const ADMIN_LINKS: Array<{ href: string; label: string }> = [

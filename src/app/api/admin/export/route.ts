@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { parseChosenHeadline } from "@/lib/headlines";
-import { typeLabel } from "@/lib/classify";
+import { typeLabelFromString } from "@/lib/classify";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,7 +32,7 @@ export async function GET() {
       headlineTitle: headline?.title ?? null,
       headlineLead: headline?.lead ?? null,
       topic: article.topic,
-      type: typeLabel(article.type === "خبر" || article.type === "گزارش" || article.type === "مصاحبه" || article.type === "تحلیل" ? article.type : null),
+      type: typeLabelFromString(article.type),
       feedTitle: article.feed?.title ?? null,
       rewrite: article.rewrite,
       provider: article.provider,
